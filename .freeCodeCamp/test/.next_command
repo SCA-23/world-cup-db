@@ -141,3 +141,5 @@ clear
 ./queries.sh
 ./queries.sh
 ./queries.sh
+git init
+git add .
