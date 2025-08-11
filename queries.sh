@@ -8,34 +8,49 @@ echo -e "\nTotal number of goals in all games from winning teams:"
 echo "$($PSQL "SELECT SUM(winner_goals) FROM games")"
 
 echo -e "\nTotal number of goals in all games from both teams combined:"
-echo
+echo "$($PSQL"SELECT SUM(winner_goals) + SUM(opponent_goals) FROM games")"
 
 echo -e "\nAverage number of goals in all games from the winning teams:"
-echo
+echo "$($PSQL"SELECT AVG(winner_goals) FROM games")"
 
 echo -e "\nAverage number of goals in all games from the winning teams rounded to two decimal places:"
-echo
+echo "$($PSQL"SELECT ROUND(AVG(winner_goals), 2) FROM games")"
 
 echo -e "\nAverage number of goals in all games from both teams:"
-echo
+echo "$($PSQL"SELECT AVG(winner_goals + opponent_goals) FROM games")"
 
 echo -e "\nMost goals scored in a single game by one team:"
-echo
+echo "$($PSQL"SELECT MAX(winner_goals) FROM games")"
 
 echo -e "\nNumber of games where the winning team scored more than two goals:"
-echo
+echo "$($PSQL"SELECT COUNT(game_id) FROM games WHERE winner_goals > 2")"
 
 echo -e "\nWinner of the 2018 tournament team name:"
-echo
+WINNER_ID=$($PSQL"SELECT winner_id FROM games WHERE round = 'Final' AND year = 2018")
+echo "$($PSQL"SELECT name FROM teams WHERE team_id = $WINNER_ID")"
 
 echo -e "\nList of teams who played in the 2014 'Eighth-Final' round:"
-echo
+TEAMS_ID=$($PSQL"SELECT winner_id, opponent_id FROM games WHERE round = 'Eighth-Final' AND year = 2014")
+echo "$TEAMS_ID" | while IFS="|" read WIN_ID OPP_ID
+do
+  echo "$($PSQL"SELECT name FROM teams WHERE team_id = $WIN_ID")"
+  echo "$($PSQL"SELECT name FROM teams WHERE team_id = $OPP_ID")"
+done | sort
 
 echo -e "\nList of unique winning team names in the whole data set:"
-echo
+WINNERS_ID=$($PSQL"SELECT winner_id FROM games")
+echo "$WINNERS_ID" | while IFS="|" read WIN_ID
+do
+  echo "$($PSQL"SELECT name FROM teams WHERE team_id = $WIN_ID")"
+done | sort | uniq
 
 echo -e "\nYear and team name of all the champions:"
-echo
+CHAMPIONS="$($PSQL"SELECT year, winner_id FROM games WHERE round = 'Final'")"
+echo "$CHAMPIONS" | while IFS="|" read YEAR CHAMP_ID
+do
+  CHAMP_NAME=$($PSQL"SELECT name FROM teams WHERE team_id = $CHAMP_ID")
+  echo "$YEAR|$CHAMP_NAME"
+done | sort
 
 echo -e "\nList of teams that start with 'Co':"
-echo
+echo "$($PSQL"SELECT name FROM teams WHERE name LIKE 'Co%'")"
